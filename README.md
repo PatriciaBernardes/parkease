@@ -1,5 +1,7 @@
 # ParkEase — API de Estacionamento
 
+![Configuração do projeto no Spring Initializr](docs/images/spring-initializr.png)
+
 API REST para controle de entrada, permanência e saída de veículos em um estacionamento, construída com Spring Boot e organizada em torno de quatro padrões de projeto clássicos.
 
 
