@@ -1,0 +1,24 @@
+cat > .gitignore << 'EOF'
+# Maven
+target/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.code-workspace
+
+# Logs
+*.log
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Empacotados
+*.zip
+
+# Dados locais
+*.mv.db
+*.trace.db
+EOF

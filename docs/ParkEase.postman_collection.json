@@ -1,0 +1,479 @@
+{
+  "info": {
+    "name": "ParkEase",
+    "description": "API REST de estacionamento construida com Spring Boot e quatro padroes de projeto: Strategy, Chain of Responsibility, Observer e Facade.\n\nRode as requisicoes na ordem numerada. O banco H2 e em memoria e reinicia a cada boot da aplicacao, entao um novo teste completo exige reiniciar a API.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "00 - Consultas",
+      "item": [
+        {
+          "name": "Patio vazio",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('corpo e um array', function () {",
+                  "    pm.expect(pm.response.json()).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/estacionamento/patio",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "estacionamento", "patio"]
+            }
+          }
+        },
+        {
+          "name": "Historico de tickets",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/estacionamento/tickets",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "estacionamento", "tickets"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 - Entradas",
+      "item": [
+        {
+          "name": "1. Entrada de carro (HORA)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test('vaga A1 atribuida', function () {",
+                  "    pm.expect(pm.response.json().vaga).to.eql('A1');",
+                  "});",
+                  "pm.test('ticket aberto sem valor', function () {",
+                  "    pm.expect(pm.response.json().status).to.eql('ABERTO');",
+                  "    pm.expect(pm.response.json().valor).to.be.null;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"placa\": \"ABC1D23\", \"tipoVeiculo\": \"CARRO\", \"tipoTarifa\": \"HORA\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/estacionamento/entrada",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "estacionamento", "entrada"]
+            }
+          }
+        },
+        {
+          "name": "2. Placa ja no patio",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('mensagem do terceiro elo da corrente', function () {",
+                  "    pm.expect(pm.response.json().erro).to.include('ja esta no patio');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"placa\": \"ABC1D23\", \"tipoVeiculo\": \"CARRO\", \"tipoTarifa\": \"HORA\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/estacionamento/entrada",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "estacionamento", "entrada"]
+            }
+          }
+        },
+        {
+          "name": "3. Placa invalida",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('mensagem do primeiro elo da corrente', function () {",
+                  "    pm.expect(pm.response.json().erro).to.include('Placa invalida');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"placa\": \"AA11\", \"tipoVeiculo\": \"CARRO\", \"tipoTarifa\": \"HORA\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/estacionamento/entrada",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "estacionamento", "entrada"]
+            }
+          }
+        },
+        {
+          "name": "4. Entrada de moto (DIARIA)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test('vaga de moto atribuida', function () {",
+                  "    pm.expect(pm.response.json().vaga).to.eql('M1');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"placa\": \"XYZ9876\", \"tipoVeiculo\": \"MOTO\", \"tipoTarifa\": \"DIARIA\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/estacionamento/entrada",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "estacionamento", "entrada"]
+            }
+          }
+        },
+        {
+          "name": "5. Enum invalido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('mensagem de JSON invalido', function () {",
+                  "    pm.expect(pm.response.json().erro).to.include('JSON invalido');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"placa\": \"QWE1234\", \"tipoVeiculo\": \"CAMINHAO\", \"tipoTarifa\": \"HORA\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/estacionamento/entrada",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "estacionamento", "entrada"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Saidas",
+      "item": [
+        {
+          "name": "6. Saida do carro",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('valor calculado pelo Strategy', function () {",
+                  "    pm.expect(pm.response.json().valor).to.be.above(0);",
+                  "});",
+                  "pm.test('mensagem de vaga liberada', function () {",
+                  "    pm.expect(pm.response.json().mensagem).to.include('liberada');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/estacionamento/saida/ABC1D23",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "estacionamento", "saida", "ABC1D23"]
+            }
+          }
+        },
+        {
+          "name": "7. Saida de placa sem ticket",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 404', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test('mensagem de entidade nao encontrada', function () {",
+                  "    pm.expect(pm.response.json().erro).to.include('Nenhum ticket aberto');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/estacionamento/saida/ZZZ9999",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "estacionamento", "saida", "ZZZ9999"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Mensalista",
+      "item": [
+        {
+          "name": "8. Entrada mensalista",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test('tarifa MENSALISTA', function () {",
+                  "    pm.expect(pm.response.json().tipoTarifa).to.eql('MENSALISTA');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"placa\": \"JKL5M67\", \"tipoVeiculo\": \"CARRO\", \"tipoTarifa\": \"MENSALISTA\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/estacionamento/entrada",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "estacionamento", "entrada"]
+            }
+          }
+        },
+        {
+          "name": "9. Saida mensalista (valor fixo)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('valor fixo de 300', function () {",
+                  "    pm.expect(pm.response.json().valor).to.eql(300);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/estacionamento/saida/JKL5M67",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "estacionamento", "saida", "JKL5M67"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Reentrada",
+      "item": [
+        {
+          "name": "10. Reentrada na vaga liberada",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test('vaga A1 reaproveitada', function () {",
+                  "    pm.expect(pm.response.json().vaga).to.eql('A1');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"placa\": \"ABC1D23\", \"tipoVeiculo\": \"CARRO\", \"tipoTarifa\": \"HORA\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/estacionamento/entrada",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "estacionamento", "entrada"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
